@@ -10,7 +10,7 @@ On Maschine+, touch the first two encoders to browse banks and patches on the gr
 
 CreativeCave v0.3.1 · NativeOS 2.4 · Maschine 3.7.3 · Linux x86-64 VST3
 
-[All instruments](https://github.com/photogeen/creativecave-plugins) · [Download with source](https://github.com/photogeen/maschine-vst-mini-jv/archive/refs/heads/main.zip) · [Licence](LICENSE)
+[All instruments](https://github.com/photogeen/creativecave-plugins) · [**Download SD ZIP**](https://github.com/photogeen/maschine-vst-mini-jv/releases/download/v0.3.1/MINI-JV-0.3.1-MaschinePlus.zip) · [Releases](https://github.com/photogeen/maschine-vst-mini-jv/releases) · [Licence](LICENSE)
 
 ## Screens
 
@@ -84,17 +84,21 @@ Pitch bend, modulation and sustain use VST3 MIDI mapping. Without a valid ROM se
 
 ## Install
 
-Tested target **NativeOS 2.4.0 · Maschine 3.7.3 · standalone Maschine+**. Save your project and back up your SD card first.
+1. Download the **MaschinePlus.zip** asset from Releases and unzip it on your computer. Save your project and back up your SD card.
+2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
+3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave → MINI-JV**.
 
-1. Download this repository and the [CreativeCave installer](https://github.com/photogeen/creativecave-plugins/archive/refs/heads/main.zip). Unzip side by side and remove the `-main` suffix from both folder names.
-2. On Maschine+, open **Settings → System → Advanced → Custom Resources → EXPORT**. Use the resulting Built-in folder on your computer. Run the following in the parent directory with Python 3.10 or later.
+**MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open `Setup.html` and select your five base files or the full set of 26. You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
 
-```sh
-python3 creativecave-plugins/install.py "/path/to/Built-in/3.7.3" SD-ready maschine-vst-mini-jv --roms "/path/to/your/roms"
-```
+### Interactive PANEL · once for all three instruments
 
-3. Merge the contents of `SD-ready` into the SD card root. Preserve existing files. If you have other overlays or CreativeCave instruments, follow the [combined installation guide](https://github.com/photogeen/creativecave-plugins#installation) before copying.
-4. Enable **Custom VSTs → RESCAN** and **Custom Resources → RELOAD**. In the first Sound slot select **Instrument → VST3 → CreativeCave → MINI-JV**. Press button 4 for **PANEL** and button 1 for **BACK**. Turn the encoder below a control to change it.
+If your current CreativeCave panel already works, skip this step. The VST3 works with standard Maschine controls without a resource export.
+
+1. Choose **Custom Resources → EXPORT** and open the included `Setup.html` on your computer. It works offline in a current desktop browser. No terminal or Python is required.
+2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.
+3. Click **Prepare SD files → Save ZIP**. Unpack the private ZIP, merge its **Native Instruments** folder onto the card and enable **Custom Resources → RELOAD**. Button 4 opens **PANEL**. Button 1 returns.
+
+Setup uses your local copy of five NI host files to add the PANEL button and browser graphics. The [NI example licence](https://github.com/photogeen/creativecave-plugins/blob/main/panel/LICENSE.txt) excludes host files from the MIT grant. Keep generated files private. If another custom overlay changes these files, back it up and merge the changes manually.
 
 ## Build from source
 
