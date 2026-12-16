@@ -58,3 +58,8 @@ All in `dsp/jv880_plugin.cpp`:
 3. Update the commit hash above.
 4. Rebuild (`./build.sh`), rerun the offline host test (`tools/test_port.sh vst.json` in a sibling
    mpc-vst-plugins checkout), redo a device smoke test with real ROMs before releasing.
+
+
+## CreativeCave MINI-JV 0.3.2 · 2026-12-17
+
+The Maschine+ adaptation maps the three internal banks and optional expansion card numbers to stable VST3 IDs in `dsp/jv880_plugin.cpp`. New project states include the stable bank ID and local patch index. The engine keeps its compact bank array, independent of gaps in an installed set. See `examples/sparse_banks.cpp` for the selection and restore probe.

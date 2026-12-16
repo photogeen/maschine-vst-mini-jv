@@ -8,9 +8,9 @@ On Maschine+, touch the first two encoders to browse banks and patches on the gr
 
 > **Requires your own JV-880 v1.0.0 ROMs.** The instrument is silent without them. [See the required files](#roms-and-banks). Non-commercial use only.
 
-CreativeCave v0.3.1 · NativeOS 2.4 · Maschine 3.7.3 · Linux x86-64 VST3
+CreativeCave v0.3.2 · NativeOS 2.4 · Maschine 3.7.3 · Linux x86-64 VST3
 
-[All instruments](https://github.com/photogeen/creativecave-plugins) · [**Download SD ZIP**](https://github.com/photogeen/maschine-vst-mini-jv/releases/download/v0.3.1/MINI-JV-0.3.1-MaschinePlus.zip) · [Releases](https://github.com/photogeen/maschine-vst-mini-jv/releases) · [Licence](LICENSE)
+[All instruments](https://github.com/photogeen/creativecave-plugins) · [**Download SD ZIP**](https://github.com/photogeen/maschine-vst-mini-jv/releases/download/v0.3.2/MINI-JV-0.3.2-MaschinePlus.zip) · [Releases](https://github.com/photogeen/maschine-vst-mini-jv/releases) · [Licence](LICENSE)
 
 ## Screens
 
@@ -76,7 +76,21 @@ Use firmware **v1.0.0**. The emulator can crash with v1.0.1. Give the installer 
 | `jv880_waverom2.bin` | 2,097,152 |
 | `jv880_nvram.bin` | 32,768 |
 
-The base set supplies Preset A, Preset B and Internal. Stay in those three banks when using the base set. Other bank slots remain visible and are marked unavailable in the patch list. For full expansion support, add all 19 cards named like `SR-JV80-01 Pop - CS 0x3F1CF705.bin` plus `rd500_expansion.bin` and `rd500_patches.bin`. The current importer accepts either the five base files or the complete set. It builds the private index and panel labels locally. Keep the generated folder private.
+The five base files give you **Preset A, Preset B and Internal**. Add any combination of SR-JV80 cards 01–19. The numbers can have gaps. RD-500 is independent and requires both `rd500_expansion.bin` and `rd500_patches.bin`.
+
+| Example set | Banks in PANEL | Patch slots |
+| --- | ---: | ---: |
+| Five base files only | 3 | 192 |
+| Base + 06 Dance | 4 | 447 |
+| Base + 01 Pop, 03 Piano and 06 Dance | 6 | 703 |
+| Base + 02, 04, 08, 11, 14 and 19 | 9 | 1,536 |
+| Base + all 19 cards + RD-500 | 23 | 4,325 |
+
+**Adding or removing cards** — Use the `Setup.html` from this release. Select the five base files and all cards you want to keep together. Each SR-JV80 file must be 8,388,608 bytes. Names like `SR-JV80-06.bin`, `SR-JV80-06_Dance.bin` and `SR-JV80-06 Dance - CS 0x3EC462E0.bin` work. Checksum suffixes are verified when present. Supply each card number only once.
+
+Back up the previous `Native Instruments/MINI-JV/jv880-roms/roms` folder and move it off the card before copying a changed set. Merging different sets can leave old card files behind. Keep all generated data private. For a working CreativeCave panel, leave the export field empty when updating cards. To refresh just the list for an existing installation, select its `catalog.tsv` alone.
+
+PANEL skips absent cards. The standard VST3 Bank parameter keeps 23 fixed positions for automation and marks missing cards **Not installed**. Version 0.3.2 stores the card number and patch position when saving a project. If that card is missing on recall, the instrument falls back to the first base sound. Save older projects with the original cards present before changing sets.
 
 ## MIDI and troubleshooting
 
@@ -88,7 +102,7 @@ Pitch bend, modulation and sustain use VST3 MIDI mapping. Without a valid ROM se
 2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
 3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave → MINI-JV**.
 
-**MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open `Setup.html` and select your five base files or the full set of 26. You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
+**MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open `Setup.html` and select your five base files and any SR-JV80 cards you own (01–19). You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
 
 ### Interactive PANEL · once for all three instruments
 

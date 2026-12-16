@@ -2886,6 +2886,23 @@ static int v2_bank_patch_count(jv880_instance_t *inst, int bank) {
     return next_start - inst->bank_starts[bank];
 }
 
+/* CreativeCave 0.3.2: stable host IDs, even with gaps in the installed cards.
+ * The emulator packs loaded expansions consecutively. Its internal list + cache
+ * retain their original format. Map only at the host and project boundaries. */
+static int cc_bank_id(jv880_instance_t *inst, int bank) {
+    if (bank < 3) return bank;
+    if (bank >= inst->bank_count) return -1;
+    const char *name = inst->bank_names[bank];
+    if (!strncmp(name, "RD500", 5)) return 22;
+    int card = atoi(name);
+    return card >= 1 && card <= 19 ? card + 2 : -1;
+}
+static int cc_bank_index(jv880_instance_t *inst, int id) {
+    for (int i = 0; i < inst->bank_count; ++i)
+        if (cc_bank_id(inst, i) == id) return i;
+    return -1;
+}
+
 /* v2: Page count for the BANKS-page patch list's current browse_bank (PATCH_LIST_COLS *
  * PATCH_LIST_ROWS patches per page, at least 1 page even for an empty/loading bank). */
 #define PATCH_LIST_COLS 2
@@ -3597,6 +3614,16 @@ static void v2_set_param(void *instance, const char *key, const char *val) {
         } else {
             if (json_get_number(val, "preset", &f) == 0) {
                 int preset = (int)f;
+                float id, local;
+                if (json_get_number(val, "cc_bank", &id) == 0 &&
+                    json_get_number(val, "cc_local", &local) == 0) {
+                    int bank = cc_bank_index(inst, (int)id);
+                    if (bank < 0 || local < 0 || local >= v2_bank_patch_count(inst, bank)) {
+                        // Never apply saved tone bytes to a different expansion.
+                        have_patch = 0;
+                        preset = 0;
+                    } else preset = inst->bank_starts[bank] + (int)local;
+                }
                 if (preset >= 0 && preset < inst->total_patches) {
                     v2_select_patch_bytes(inst, preset, have_patch ? decoded : NULL);
                     picked = 1;
@@ -3680,7 +3707,7 @@ static void v2_set_param(void *instance, const char *key, const char *val) {
         }
     } else if (strcmp(key, "bank_select") == 0) {
         /* The bank as a value (a data wheel / Q-Link / drag on the bank name): go to that bank's first patch, as BANK -/+ do. */
-        int b = atoi(val);
+        int b = cc_bank_index(inst, atoi(val));
         if (inst->bank_count > 0 && b >= 0 && b < inst->bank_count) {
             if (b != v2_get_bank_for_patch(inst, inst->current_patch)) v2_select_patch(inst, inst->bank_starts[b]);
             else v2_browse_follow_patch(inst);   /* back to the current patch's own bank: the lists and the header return to it */
@@ -4709,6 +4736,13 @@ static int v2_get_param(void *instance, const char *key, char *buf, int buf_len)
             inst->expansion_bank_offset,
             (int)inst->macro_mode);
 
+        if (inst->bank_count && written > 0 && written < buf_len - 80) {
+            int bank = v2_get_bank_for_patch(inst, inst->current_patch);
+            written += snprintf(buf + written, buf_len - written,
+                ",\"cc_bank\":%d,\"cc_local\":%d", cc_bank_id(inst, bank),
+                inst->current_patch - inst->bank_starts[bank]);
+        }
+
         /* Include working patch data as hex if MCU is ready */
         if (inst->mcu && written < buf_len - 800) {
             uint8_t patch_bytes[PATCH_SIZE];
@@ -4989,7 +5023,7 @@ static int v2_get_param(void *instance, const char *key, char *buf, int buf_len)
         return snprintf(buf, buf_len, "%d", inst->current_expansion);
     }
     if (strcmp(key, "bank_select") == 0) {   /* the bank the header shows (v2_header_bank), 0-based */
-        return snprintf(buf, buf_len, "%d", inst->bank_count > 0 ? v2_header_bank(inst) : 0);
+        return snprintf(buf, buf_len, "%d", inst->bank_count > 0 ? cc_bank_id(inst, v2_header_bank(inst)) : 0);
     }
     if (strcmp(key, "underruns") == 0) {   /* render_block calls that found the ring short (tests, diagnostics) */
         return snprintf(buf, buf_len, "%d", __atomic_load_n(&inst->underrun_count, __ATOMIC_RELAXED));

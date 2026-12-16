@@ -586,6 +586,11 @@ impl IEditControllerTrait for Controller {
             }
         } else if id == 0 && self.patches.is_err() {
             "ROM missing".to_owned()
+        } else if id == 0 && self.patches.as_ref().is_ok_and(|rows| {
+            let row = &rows[v as usize];
+            row.len() == 1 && row[0] == "Unavailable"
+        }) {
+            "Not installed".to_owned()
         } else if let Some(label) = p.options.get(v as usize) {
             label.to_string()
         } else if p.steps() > 0 {
@@ -662,7 +667,7 @@ impl IPluginFactory2Trait for Factory {
             &mut a.subCategories,
         );
         copy_cstring("CreativeCave", &mut a.vendor);
-        copy_cstring("0.3.1", &mut a.version);
+        copy_cstring("0.3.2", &mut a.version);
         copy_cstring("VST 3", &mut a.sdkVersion);
         kResultOk
     }
