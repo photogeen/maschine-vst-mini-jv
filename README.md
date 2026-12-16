@@ -1,10 +1,16 @@
 # MINI-JV for Maschine+
 
-**JV-880 emulator** · CreativeCave · v0.3.1 · Linux x86-64 VST3
+**A Roland JV-880 rack synthesizer running inside standalone Maschine+.** CreativeCave adapted [sd88me’s MINI-JV for MPC and Force](https://github.com/sd88me/mpc-vst-jv880) to Linux VST3, with a touch-sensitive patch browser and dedicated buttons for all four tones.
 
-Browse patches by touch, shape four tones and edit filters, envelopes and LFOs across both displays.
+The emulator runs the JV-880 firmware against your own wave ROMs. Its H8/300 processor and PCM engine come from the work of [nukeykt](https://github.com/nukeykt/Nuked-SC55), [giulioz](https://github.com/giulioz/mini-jv880) and [Charles Vestal](https://github.com/charlesvestal/schwung-jv880). Each patch can layer four tones with independent wave selection, pitch, filtering, envelopes and modulation. Chorus and reverb bring the layers together.
 
-[All instruments](https://github.com/photogeen/creativecave-plugins) · [Download with source](https://github.com/photogeen/maschine-vst-mini-jv/archive/refs/heads/main.zip) · [Original by sd88me](https://github.com/sd88me/mpc-vst-jv880) · [Licence](LICENSE)
+On Maschine+, touch the first two encoders to browse banks and patches on the green LCD. Once a sound is loaded, use the four tone switches on PLAY to hear each layer, then jump straight to its edit pages.
+
+> **Requires your own JV-880 v1.0.0 ROMs.** The instrument is silent without them. [See the required files](#roms-and-banks). Non-commercial use only.
+
+CreativeCave v0.3.1 · NativeOS 2.4 · Maschine 3.7.3 · Linux x86-64 VST3
+
+[All instruments](https://github.com/photogeen/creativecave-plugins) · [Download with source](https://github.com/photogeen/maschine-vst-mini-jv/archive/refs/heads/main.zip) · [Licence](LICENSE)
 
 ## Screens
 
@@ -21,17 +27,9 @@ Browse patches by touch, shape four tones and edit filters, envelopes and LFOs a
 
 ![MINI-JV EFFECTS](screens/preview-4.png)
 
-**TONE 1 · WAVE**
-
-![MINI-JV TONE 1 · WAVE](screens/preview-6.png)
-
 **Bank selector**
 
 ![MINI-JV Bank selector](screens/preview-bank.png)
-
-**Patch selector**
-
-![MINI-JV Patch selector](screens/preview-patch.png)
 
 **Plug-in browser**
 
@@ -39,9 +37,32 @@ Browse patches by touch, shape four tones and edit filters, envelopes and LFOs a
 
 </details>
 
-These are rendered views of the Maschine+ port. The host draws the top button row and live value text.
+Rendered from the Maschine+ panel artwork. The host adds the top button row and live value text.
 
-**Non-commercial use only.** The emulator requires your own JV-880 firmware, wave ROMs and NVRAM. No ROMs or extracted patch catalogue are distributed.
+## From the patch list to a single tone
+
+![MINI-JV patch list with the current selection highlighted](screens/preview-patch.png)
+
+Touch encoder 1 on **PLAY** to open the bank list. Turn it to change banks, then touch encoder 2 and turn it to move through patches. The selected row stays in the middle as the list scrolls. Hold **SHIFT** for finer selection. Changing the bank loads its first patch.
+
+The three base banks hold **192 slots**. With the full set of 19 SR-JV80 cards and RD-500 data, the browser indexes **4,325 slots across 23 banks**, including empty locations. The installer reads the names from your files on your computer.
+
+| Button | Page | What you can edit |
+| --- | --- | --- |
+| 2 | PLAY | Bank, patch, level, pan and four tone switches |
+| 3 | MACRO | Cutoff, resonance, filter envelope depth, LFO depth and ADSR |
+| 4 | COMMON → EFFECTS → CONTROL | Key assignment, legato, portamento, bend ranges, reverb, chorus and performance controls |
+| 5–8 | TONE 1–4 | Press a button to select its tone. Press it again to cycle through that tone’s seven pages. |
+
+For a velocity split, enable two tones on PLAY and mute the other two. Press button 5 to select Tone 1, then advance to FILTER and lower **VEL HIGH** to 80. On Tone 2, set **VEL LOW** to 81. Play the pads softly and then firmly to hear the switch.
+
+![MINI-JV wave selection, tuning, level and pan for Tone 1](screens/preview-6.png)
+
+## How the 33 views fit on Maschine+
+
+Each tone has **Wave, Filter, Pitch Env, Filter Env, Amp Env, LFO 1 and LFO 2**. The four tone buttons select which layer the seven host pages address. Together with the five shared views this gives access to all 33 panel views within the host page limit.
+
+The VST3 exposes 97 parameters. **EDIT TONE** uses ID 96. When opening a project from a previous build with separate tone IDs, work on a copy and check any recorded tone automation.
 
 ## ROMs and banks
 
@@ -56,12 +77,6 @@ Use firmware **v1.0.0**. The emulator can crash with v1.0.1. Give the installer 
 | `jv880_nvram.bin` | 32,768 |
 
 The base set supplies Preset A, Preset B and Internal. Stay in those three banks when using the base set. Other bank slots remain visible and are marked unavailable in the patch list. For full expansion support, add all 19 cards named like `SR-JV80-01 Pop - CS 0x3F1CF705.bin` plus `rd500_expansion.bin` and `rd500_patches.bin`. The current importer accepts either the five base files or the complete set. It builds the private index and panel labels locally. Keep the generated folder private.
-
-## Playing and editing
-
-Touch encoder 1 or 2 on PLAY to open the bank or patch list. Turn to scroll. SHIFT doubles the travel. A bank change selects its first patch. Use MACRO for quick edits, then press COMMON repeatedly to reach effects and controller settings.
-
-Buttons 5–8 select Tones 1–4. Press a tone button again to cycle through Wave, Filter, Pitch Env, Filter Env, Amp Env, LFO 1 and LFO 2. The four tones share seven host pages. The VST3 exposes 97 parameters including EDIT TONE at ID 96. This keeps all 33 panel views accessible within the host page limit. Automation from earlier builds with separate tone IDs may need remapping.
 
 ## MIDI and troubleshooting
 
